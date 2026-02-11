@@ -1,11 +1,17 @@
 import { chromium } from 'playwright'
 
+
+
 export async function runPlaywrightAutomation() {
 
 
-    if (!process.env.OPTEXITY_EMAIL || !process.env.OPTEXITY_PASSWORD) {
+    const OPTEXITY_EMAIL = process.env.OPTEXITY_EMAIL
+    const OPTEXITY_PASSWORD = process.env.OPTEXITY_PASSWORD
+
+    if (!OPTEXITY_EMAIL || !OPTEXITY_PASSWORD) {
         throw new Error('Missing OPTEXITY_EMAIL or OPTEXITY_PASSWORD environment variables')
     }
+
 
 
     console.log('Launching browser...')
@@ -17,9 +23,9 @@ export async function runPlaywrightAutomation() {
 
     try {
 
-        await page.goto('https://dashboard.optexity.com', { waitUntil: 'domcontentloaded' })
-        await page.fill('input[type="email"]', process.env.OPTEXITY_EMAIL!)
-        await page.fill('input[type="password"]', process.env.OPTEXITY_PASSWORD!)
+        await page.goto('https://dashboard.optexity.com', { waitUntil: 'networkidle' })
+        await page.fill('input[type="email"]', OPTEXITY_EMAIL)
+        await page.fill('input[type="password"]', OPTEXITY_PASSWORD)
         await page.click('button[type="submit"]')
 
         // Wait for redirect
@@ -44,7 +50,7 @@ export async function runPlaywrightAutomation() {
         // RAN INTO __name issue here before, solved with:https://playwright.dev/docs/evaluating
         const analyticsData = await page.locator(".tasks-section")
             .evaluate((container) => {
-                
+
                 const rows = Array.from(
                     container.querySelectorAll('table.tasks-table tbody tr.task-row')
                 )
@@ -94,6 +100,9 @@ export async function runPlaywrightAutomation() {
         console.log("[analyticsData]:", analyticsData)
         return analyticsData
 
+    } catch (e) {
+        console.log("No tasks found or timed out waiting for rows.")
+        return { count: 0, tasks: [] }
     } finally {
         await browser.close()
     }

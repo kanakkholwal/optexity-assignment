@@ -1,5 +1,16 @@
 import { useState } from "react";
 
+
+const API_BASE_URL = 'http://localhost:8080';
+
+async function fetchData(endpoint: string) {
+  const response = await fetch(`${API_BASE_URL}/${endpoint}`, { method: 'POST' });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch ${endpoint} data`);
+  }
+  return response.json();
+}
+
 function App() {
   const [playwrightData, setPlaywrightData] = useState(null)
   const [optexityData, setOptexityData] = useState(null)
@@ -10,7 +21,7 @@ function App() {
   const handlePlaywrightClick = async () => {
     setFetchingPlaywright(true);
     try {
-      const response = await fetch('http://localhost:8080/playwright', { method: 'POST' }).then(res => res.json())
+      const response = await fetchData('playwright');
       setPlaywrightData(response)
     } catch (error) {
       console.error('Error fetching Playwright data:', error)
@@ -22,7 +33,7 @@ function App() {
   const handleOptexityClick = async () => {
     setFetchingOptexity(true);
     try {
-      const response = await fetch('http://localhost:8080/optexity', { method: 'POST' }).then(res => res.json())
+      const response = await fetchData('optexity');
       setOptexityData(response)
     } catch (error) {
       console.error('Error fetching Optexity data:', error)
@@ -39,11 +50,11 @@ function App() {
       </h1>
       <div className="results">
         <div className="card">
-         <div>
-           <button onClick={() => handlePlaywrightClick()} disabled={fetchingPlaywright}>
-            {fetchingPlaywright ? 'Fetching Playwright Data...' : 'Fetch Playwright Data'}
-          </button>
-         </div>
+          <div>
+            <button onClick={() => handlePlaywrightClick()} disabled={fetchingPlaywright}>
+              {fetchingPlaywright ? 'Fetching Playwright Data...' : 'Fetch Playwright Data'}
+            </button>
+          </div>
           {playwrightData && (
             <div className="playwright-results">
               <h2>Playwright Data</h2>
@@ -53,11 +64,11 @@ function App() {
         </div>
 
         <div className="card">
-        <div>
+          <div>
             <button onClick={() => handleOptexityClick()} disabled={fetchingOptexity}>
-            {fetchingOptexity ? 'Fetching Optexity Data...' : 'Fetch Optexity Data'}
-          </button>
-        </div>
+              {fetchingOptexity ? 'Fetching Optexity Data...' : 'Fetch Optexity Data'}
+            </button>
+          </div>
 
 
           {optexityData && (
