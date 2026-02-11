@@ -41,7 +41,7 @@ export async function runPlaywrightAutomation() {
 
         // TODO: better approach: have date input selector to manually set date range. but html is not semantic enough
 
-        // RAN INTO __name issue here before solved with:https://playwright.dev/docs/evaluating
+        // RAN INTO __name issue here before, solved with:https://playwright.dev/docs/evaluating
         const analyticsData = await page.locator(".tasks-section")
             .evaluate((container) => {
                 
