@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import { Browser, chromium } from 'playwright'
 
 
 
@@ -15,13 +15,14 @@ export async function runPlaywrightAutomation() {
 
 
     console.log('Launching browser...')
-    const browser = await chromium.launch({
-        headless: true,
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
-    })
-    const page = await browser.newPage()
+    let browser: Browser | null = null;
 
     try {
+        browser = await chromium.launch({
+            headless: true,
+            args: ['--no-sandbox', '--disable-setuid-sandbox']
+        })
+        const page = await browser.newPage()
 
         await page.goto('https://dashboard.optexity.com', { waitUntil: 'networkidle' })
         await page.fill('input[type="email"]', OPTEXITY_EMAIL)
@@ -104,6 +105,6 @@ export async function runPlaywrightAutomation() {
         console.log("No tasks found or timed out waiting for rows.")
         return { count: 0, tasks: [] }
     } finally {
-        await browser.close()
+        await browser?.close()
     }
 }
